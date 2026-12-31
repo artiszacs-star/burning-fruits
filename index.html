@@ -106,6 +106,7 @@ dialog h2{font-size:25px;color:#f8dfa8;margin:18px 0 6px}dialog h2:first-child{m
 <h2>Full lines</h2><p>The bell rings for four of a kind, and longer for a full line, which also catches fire. One, two or all three rows can fill with five of a kind, each row with its own fruit. All three at once come about once in <span id="f3"></span> spins.</p>
 <h2>Jackpot</h2><p>Five lucky sevens on a line, or a whole screen of them, start the jackpot film with your win.</p>
 <h2>Full screen</h2><p>On rare spins one fruit sets the reels on fire and fills the first three, four or all five of them. A full screen pays five of a kind on all 5 lines, and comes about once in <span id="fs"></span> spins.</p>
+<h2>Auto</h2><p>Automatic spins stop by themselves when you win with four or five of a kind.</p>
 <h2>Heat</h2><p>Win twice in a row and the second win is doubled. From the third win in a row, every win is tripled. A spin with no win cools the reels back to x1.</p>
 <h2>Double the win</h2><p>After a win, the light beats between Flame and Ice. Tap one, and the light stops at that very moment. If yours is lit, the win doubles, otherwise it is lost. There is no draw: it depends only on your timing. Each doubling beats faster, up to five times.</p>
 <h2>5 lines</h2><div id="pl"></div><p style="margin-top:14px">Average return is about <span id="rtp"></span>% of virtual credits over a very long run, without Double. With Double it depends on how well you catch. Out of credits? You get a new million for free.</p><button class="wide" id="film" style="margin-bottom:10px">Watch the jackpot film</button><button class="wide" id="close">Back to the game</button></dialog>
@@ -226,7 +227,9 @@ async function round(){clear();hush();quick=false;last=0;const b=BETS[S.bet];S.c
  // The result is settled and saved before the reels stop, so closing the page never loses a win.
  const g=E.grid(),ws=E.wins(g),m=Math.min(3,S.heat+1),won=Math.round(ws.reduce((a,w)=>a+w.p,0)*b*m);
  mult=m;S.coins+=won;S.heat=won?Math.min(2,S.heat+1):0;S.doubles=0;save();
- await roll(g);if(won){light(ws);ignite(ws);if(m>1){$('say').textContent='Heat x'+m;$('say').classList.add('on');await wait(S.turbo?250:600);$('say').classList.remove('on')}await count(won,won/b,E.stack(g)===5,E.rows(g),ws.some(w=>w.n>3));if(ws.some(w=>w.n===5&&w.i!=null&&g[0][E.LINES[w.i][0]]===8)){hush();await jackpot(won)}last=won;msg(m>1?`Heat x${m}: you won ${fmt(won)}`:`You won ${fmt(won)}`)}else msg('Spin again')
+ await roll(g);if(won){light(ws);ignite(ws);if(m>1){$('say').textContent='Heat x'+m;$('say').classList.add('on');await wait(S.turbo?250:600);$('say').classList.remove('on')}await count(won,won/b,E.stack(g)===5,E.rows(g),ws.some(w=>w.n>3));if(ws.some(w=>w.n===5&&w.i!=null&&g[0][E.LINES[w.i][0]]===8)){hush();await jackpot(won)}last=won;msg(m>1?`Heat x${m}: you won ${fmt(won)}`:`You won ${fmt(won)}`);
+  // Four or five of a kind (the same wins that ring the bell): automatic spins stop, so the win can be seen and doubled.
+  if(auto&&ws.some(w=>w.n>3)){auto=false;msg(`Auto stopped: you won ${fmt(won)}`)}}else msg('Spin again')
  return ws}
 async function go(){if(busy){quick=true;slam();hush();wake?.();return}if(document.querySelector('dialog[open]'))return;
  if(S.coins<BETS[S.bet]){auto=false;S.coins+=START;save();hud();$('say').textContent='+1 000 000';$('say').classList.add('on');FX.yes();msg('A free million for you');setTimeout(()=>$('say').classList.remove('on'),1400);return}
