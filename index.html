@@ -227,7 +227,7 @@ async function round(){clear();hush();quick=false;last=0;const b=BETS[S.bet];S.c
  // The result is settled and saved before the reels stop, so closing the page never loses a win.
  const g=E.grid(),ws=E.wins(g),m=Math.min(3,S.heat+1),won=Math.round(ws.reduce((a,w)=>a+w.p,0)*b*m);
  mult=m;S.coins+=won;S.heat=won?Math.min(2,S.heat+1):0;S.doubles=0;save();
- await roll(g);if(won){light(ws);ignite(ws);if(m>1){$('say').textContent='Heat x'+m;$('say').classList.add('on');await wait(S.turbo?250:600);$('say').classList.remove('on')}await count(won,won/b,E.stack(g)===5,E.rows(g),ws.some(w=>w.n>3));if(ws.some(w=>w.n===5&&w.i!=null&&g[0][E.LINES[w.i][0]]===8)){hush();await jackpot(won)}last=won;msg(m>1?`Heat x${m}: you won ${fmt(won)}`:`You won ${fmt(won)}`);
+ await roll(g);if(won){light(ws);ignite(ws);if(m>1){$('say').textContent='Heat x'+m;$('say').classList.add('on');await wait(S.turbo?250:600);$('say').classList.remove('on')}await count(won,won/b,E.stack(g)===5,E.rows(g),ws.some(w=>w.n>3));if(ws.some(w=>w.n===5&&w.i!=null&&g[0][E.LINES[w.i][0]]===8)){hush();await jackpot(won)}last=won;if(won>=b*5&&window.TL)TL.score('fruits',won/b);msg(m>1?`Heat x${m}: you won ${fmt(won)}`:`You won ${fmt(won)}`);
   // Four or five of a kind (the same wins that ring the bell): automatic spins stop, so the win can be seen and doubled.
   if(auto&&ws.some(w=>w.n>3)){auto=false;msg(`Auto stopped: you won ${fmt(won)}`)}}else msg('Spin again')
  return ws}
@@ -301,5 +301,5 @@ for(let c=0;c<5;c++)put(c);hud();hot?.ready?.(()=>{});
 if('serviceWorker'in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}});
 {let ev;const b=document.getElementById('inst');addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});addEventListener('appinstalled',()=>b.hidden=true);b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true}}
 </script>
-</body>
+<script>if(location.hostname==='turretlounge.com'){const s=document.createElement('script');s.src='/scores.js';document.body.append(s)}</script></body>
 </html>
